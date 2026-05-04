@@ -1,0 +1,264 @@
+##
+##  libpinyin - Library to deal with pinyin.
+##  Ported from doublepinyin.py
+##
+
+import std/tables
+export tables
+
+const
+  MspyShuangpinShengmuDictData = [
+    ("b", "b"), ("c", "c"), ("d", "d"), ("f", "f"), ("g", "g"),
+    ("h", "h"), ("i", "ch"), ("j", "j"), ("k", "k"), ("l", "l"),
+    ("m", "m"), ("n", "n"), ("o", "'"), ("p", "p"), ("q", "q"),
+    ("r", "r"), ("s", "s"), ("t", "t"), ("u", "sh"), ("v", "zh"),
+    ("w", "w"), ("x", "x"), ("y", "y"), ("z", "z")
+  ]
+
+  MspyShuangpinYunmuDictData = [
+    ("a", @["a"]),
+    ("b", @["ou"]),
+    ("c", @["iao"]),
+    ("d", @["uang", "iang"]),
+    ("e", @["e"]),
+    ("f", @["en"]),
+    ("g", @["eng", "ng"]),
+    ("h", @["ang"]),
+    ("i", @["i"]),
+    ("j", @["an"]),
+    ("k", @["ao"]),
+    ("l", @["ai"]),
+    ("m", @["ian"]),
+    ("n", @["in"]),
+    ("o", @["uo", "o"]),
+    ("p", @["un"]),
+    ("q", @["iu"]),
+    ("r", @["uan", "er"]),
+    ("s", @["ong", "iong"]),
+    ("t", @["ue"]),
+    ("u", @["u"]),
+    ("v", @["ui", "ue"]),
+    ("w", @["ia", "ua"]),
+    ("x", @["ie"]),
+    ("y", @["uai", "v"]),
+    ("z", @["ei"]),
+    (";", @["ing"]),
+  ]
+
+  ZrmShuangpinShengmuDictData = [
+    ("b", "b"), ("c", "c"), ("d", "d"), ("f", "f"), ("g", "g"),
+    ("h", "h"), ("i", "ch"), ("j", "j"), ("k", "k"), ("l", "l"),
+    ("m", "m"), ("n", "n"), ("o", "'"), ("p", "p"), ("q", "q"),
+    ("r", "r"), ("s", "s"), ("t", "t"), ("u", "sh"), ("v", "zh"),
+    ("w", "w"), ("x", "x"), ("y", "y"), ("z", "z")
+  ]
+
+  ZrmShuangpinYunmuDictData = [
+    ("a", @["a"]),
+    ("b", @["ou"]),
+    ("c", @["iao"]),
+    ("d", @["uang", "iang"]),
+    ("e", @["e"]),
+    ("f", @["en"]),
+    ("g", @["eng", "ng"]),
+    ("h", @["ang"]),
+    ("i", @["i"]),
+    ("j", @["an"]),
+    ("k", @["ao"]),
+    ("l", @["ai"]),
+    ("m", @["ian"]),
+    ("n", @["in"]),
+    ("o", @["uo", "o"]),
+    ("p", @["un"]),
+    ("q", @["iu"]),
+    ("r", @["uan", "er"]),
+    ("s", @["ong", "iong"]),
+    ("t", @["ue"]),
+    ("u", @["u"]),
+    ("v", @["ui", "v"]),
+    ("w", @["ia", "ua"]),
+    ("x", @["ie"]),
+    ("y", @["uai", "ing"]),
+    ("z", @["ei"]),
+  ]
+
+  AbcShuangpinShengmuDictData = [
+    ("a", "zh"), ("b", "b"), ("c", "c"), ("d", "d"), ("e", "ch"),
+    ("f", "f"), ("g", "g"), ("h", "h"), ("j", "j"), ("k", "k"),
+    ("l", "l"), ("m", "m"), ("n", "n"), ("o", "'"), ("p", "p"),
+    ("q", "q"), ("r", "r"), ("s", "s"), ("t", "t"), ("v", "sh"),
+    ("w", "w"), ("x", "x"), ("y", "y"), ("z", "z")
+  ]
+
+  AbcShuangpinYunmuDictData = [
+    ("a", @["a"]),
+    ("b", @["ou"]),
+    ("c", @["in", "uai"]),
+    ("d", @["ia", "ua"]),
+    ("e", @["e"]),
+    ("f", @["en"]),
+    ("g", @["eng", "ng"]),
+    ("h", @["ang"]),
+    ("i", @["i"]),
+    ("j", @["an"]),
+    ("k", @["ao"]),
+    ("l", @["ai"]),
+    ("m", @["ue", "ui"]),
+    ("n", @["un"]),
+    ("o", @["uo", "o"]),
+    ("p", @["uan"]),
+    ("q", @["ei"]),
+    ("r", @["er", "iu"]),
+    ("s", @["ong", "iong"]),
+    ("t", @["iang", "uang"]),
+    ("u", @["u"]),
+    ("v", @["v", "ue"]),
+    ("w", @["ian"]),
+    ("x", @["ie"]),
+    ("y", @["ing"]),
+    ("z", @["iao"]),
+  ]
+
+  ZgpyShuangpinShengmuDictData = [
+    ("a", "ch"), ("b", "b"), ("c", "c"), ("d", "d"), ("f", "f"),
+    ("g", "g"), ("h", "h"), ("i", "sh"), ("j", "j"), ("k", "k"),
+    ("l", "l"), ("m", "m"), ("n", "n"), ("o", "'"), ("p", "p"),
+    ("q", "q"), ("r", "r"), ("s", "s"), ("t", "t"), ("u", "zh"),
+    ("w", "w"), ("x", "x"), ("y", "y"), ("z", "z")
+  ]
+
+  ZgpyShuangpinYunmuDictData = [
+    ("a", @["a"]),
+    ("b", @["iao"]),
+    ("d", @["ie"]),
+    ("e", @["e"]),
+    ("f", @["ian"]),
+    ("g", @["iang", "uang"]),
+    ("h", @["ong", "iong"]),
+    ("i", @["i"]),
+    ("j", @["er", "iu"]),
+    ("k", @["ei"]),
+    ("l", @["uan"]),
+    ("m", @["un"]),
+    ("n", @["ue", "ui"]),
+    ("o", @["uo", "o"]),
+    ("p", @["ai"]),
+    ("q", @["ao"]),
+    ("r", @["an"]),
+    ("s", @["ang"]),
+    ("t", @["eng", "ng"]),
+    ("u", @["u"]),
+    ("v", @["v"]),
+    ("w", @["en"]),
+    ("x", @["ia", "ua"]),
+    ("y", @["in", "uai"]),
+    ("z", @["ou"]),
+    (";", @["ing"]),
+  ]
+
+  PyjjShuangpinShengmuDictData = [
+    ("a", "'"), ("b", "b"), ("c", "c"), ("d", "d"), ("f", "f"),
+    ("g", "g"), ("h", "h"), ("i", "sh"), ("j", "j"), ("k", "k"),
+    ("l", "l"), ("m", "m"), ("n", "n"), ("o", "'"), ("p", "p"),
+    ("q", "q"), ("r", "r"), ("s", "s"), ("t", "t"), ("u", "ch"),
+    ("v", "zh"), ("w", "w"), ("x", "x"), ("y", "y"), ("z", "z")
+  ]
+
+  PyjjShuangpinYunmuDictData = [
+    ("a", @["a"]),
+    ("b", @["ia", "ua"]),
+    ("c", @["uan"]),
+    ("d", @["ao"]),
+    ("e", @["e"]),
+    ("f", @["an"]),
+    ("g", @["ang"]),
+    ("h", @["iang", "uang"]),
+    ("i", @["i"]),
+    ("j", @["ian"]),
+    ("k", @["iao"]),
+    ("l", @["in"]),
+    ("m", @["ie"]),
+    ("n", @["iu"]),
+    ("o", @["uo", "o"]),
+    ("p", @["ou"]),
+    ("q", @["er", "ing"]),
+    ("r", @["en"]),
+    ("s", @["ai"]),
+    ("t", @["eng", "ng"]),
+    ("u", @["u"]),
+    ("v", @["v", "ui"]),
+    ("w", @["ei"]),
+    ("x", @["uai", "ue"]),
+    ("y", @["ong", "iong"]),
+    ("z", @["un"]),
+  ]
+
+  XheShuangpinShengmuDictData = [
+    ("b", "b"), ("c", "c"), ("d", "d"), ("f", "f"), ("g", "g"),
+    ("h", "h"), ("i", "ch"), ("j", "j"), ("k", "k"), ("l", "l"),
+    ("m", "m"), ("n", "n"), ("o", "'"), ("p", "p"), ("q", "q"),
+    ("r", "r"), ("s", "s"), ("t", "t"), ("u", "sh"), ("v", "zh"),
+    ("w", "w"), ("x", "x"), ("y", "y"), ("z", "z"),
+  ]
+
+  XheShuangpinYunmuDictData = [
+    ("a", @["a"]),
+    ("b", @["in"]),
+    ("c", @["ao"]),
+    ("d", @["ai"]),
+    ("e", @["e"]),
+    ("f", @["en"]),
+    ("g", @["eng", "ng"]),
+    ("h", @["ang"]),
+    ("i", @["i"]),
+    ("j", @["an"]),
+    ("k", @["uai", "ing"]),
+    ("l", @["iang", "uang"]),
+    ("m", @["ian"]),
+    ("n", @["iao"]),
+    ("o", @["uo", "o"]),
+    ("p", @["ie"]),
+    ("q", @["iu"]),
+    ("r", @["uan", "er"]),
+    ("s", @["ong", "iong"]),
+    ("t", @["ue"]),
+    ("u", @["u"]),
+    ("v", @["v", "ui"]),
+    ("w", @["ei"]),
+    ("x", @["ia", "ua"]),
+    ("y", @["un"]),
+    ("z", @["ou"]),
+  ]
+
+proc toTable(data: openArray[(string, string)]): Table[string, string] =
+  result = initTable[string, string]()
+  for (k, v) in data:
+    result[k] = v
+
+proc toTable(data: openArray[(string, seq[string])]): Table[string, seq[string]] =
+  result = initTable[string, seq[string]]()
+  for (k, v) in data:
+    result[k] = v
+
+let
+  MspyShuangpinShengmuDict* = toTable(MspyShuangpinShengmuDictData)
+  MspyShuangpinYunmuDict* = toTable(MspyShuangpinYunmuDictData)
+  ZrmShuangpinShengmuDict* = toTable(ZrmShuangpinShengmuDictData)
+  ZrmShuangpinYunmuDict* = toTable(ZrmShuangpinYunmuDictData)
+  AbcShuangpinShengmuDict* = toTable(AbcShuangpinShengmuDictData)
+  AbcShuangpinYunmuDict* = toTable(AbcShuangpinYunmuDictData)
+  ZgpyShuangpinShengmuDict* = toTable(ZgpyShuangpinShengmuDictData)
+  ZgpyShuangpinYunmuDict* = toTable(ZgpyShuangpinYunmuDictData)
+  PyjjShuangpinShengmuDict* = toTable(PyjjShuangpinShengmuDictData)
+  PyjjShuangpinYunmuDict* = toTable(PyjjShuangpinYunmuDictData)
+  XheShuangpinShengmuDict* = toTable(XheShuangpinShengmuDictData)
+  XheShuangpinYunmuDict* = toTable(XheShuangpinYunmuDictData)
+
+  ShuangpinSchemas* = {
+    "MSPY": (MspyShuangpinShengmuDict, MspyShuangpinYunmuDict),
+    "ZRM": (ZrmShuangpinShengmuDict, ZrmShuangpinYunmuDict),
+    "ABC": (AbcShuangpinShengmuDict, AbcShuangpinYunmuDict),
+    "ZGPY": (ZgpyShuangpinShengmuDict, ZgpyShuangpinYunmuDict),
+    "PYJJ": (PyjjShuangpinShengmuDict, PyjjShuangpinYunmuDict),
+    "XHE": (XheShuangpinShengmuDict, XheShuangpinYunmuDict),
+  }.toTable
